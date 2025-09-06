@@ -2,6 +2,8 @@ use crate::error::Error;
 use arc_swap::ArcSwap;
 use notify::event::CreateKind;
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
+use rustls::SignatureScheme;
+use rustls::client::ResolvesClientCert;
 use rustls::crypto::CryptoProvider;
 use rustls::pki_types::PrivateKeyDer;
 use rustls::server::{ClientHello, ResolvesServerCert};
@@ -31,6 +33,22 @@ impl ResolvesServerCert for CertifiedKeyWatched {
     #[inline(always)]
     fn resolve(&self, _: ClientHello<'_>) -> Option<Arc<CertifiedKey>> {
         Some(self.cloned())
+    }
+}
+
+impl ResolvesClientCert for CertifiedKeyWatched {
+    #[inline(always)]
+    fn resolve(
+        &self,
+        _root_hint_subjects: &[&[u8]],
+        _sigschemes: &[SignatureScheme],
+    ) -> Option<Arc<CertifiedKey>> {
+        Some(self.cloned())
+    }
+
+    #[inline(always)]
+    fn has_certs(&self) -> bool {
+        true
     }
 }
 
